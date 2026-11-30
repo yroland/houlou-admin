@@ -24,7 +24,7 @@ function ModeSwitcher({ admin }) {
     fetchMode();
   }, []);
 
-  const handleSwitch = async (newMode) => {
+   const handleSwitch = async (newMode) => {
     if (!isSuperAdmin) {
       alert("⛔ Seul le Super-Admin peut modifier ce paramètre.");
       return;
@@ -35,15 +35,20 @@ function ModeSwitcher({ admin }) {
 
     setUpdating(true);
     try {
-      await supabaseFetch(`parametres?cle=eq.mode_approvisionnement`, {
+      const response = await supabaseFetch(`parametres?cle=eq.mode_approvisionnement`, {
         method: 'PATCH',
         headers: { 'Prefer': 'return=minimal' },
         body: JSON.stringify({ valeur: newMode, updated_at: new Date().toISOString() })
       });
+      
+      // Si on arrive ici, c'est que ça a marché
       setCurrentMode(newMode);
       alert(`✅ Mode changé : ${newMode}`);
+      
     } catch (err) {
-      alert("❌ Erreur lors du changement de mode.");
+      // ✅ ON AFFICHE L'ERREUR EXACTE
+      console.error("Erreur Supabase:", err);
+      alert(`❌ Erreur : ${err.message}`);
     } finally {
       setUpdating(false);
     }
