@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AdminAuthProvider } from './context/AdminAuthContext';
+import Stocks from './pages/Stocks';
 import Layout from './components/Layout';
 import Login from './pages/Login';
 import Dashboard from './pages/Dashboard';
@@ -12,7 +13,7 @@ import Livreurs from './pages/Livreurs';
 import Promotions from './pages/Promotions';
 import Partenaires from './pages/Partenaires';
 import Admins from './pages/Admins';
-import Stocks from './pages/Stocks';
+
 
 export default function App() {
   return (
