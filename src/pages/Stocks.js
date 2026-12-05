@@ -10,7 +10,6 @@ export default function Stocks() {
   const loadStocks = async () => {
     try {
       setLoading(true);
-      // On joint la table stocks avec la table produits pour avoir le nom
       const data = await supabaseFetch('stocks?select=*,produits(nom,image)&order=produit_id');
       setStocks(data || []);
     } catch (err) {
@@ -22,7 +21,6 @@ export default function Stocks() {
 
   useEffect(() => { loadStocks(); }, []);
 
-  // Mettre à jour manuellement une quantité (Réapprovisionnement)
   const handleUpdateStock = async (stockId, produitId) => {
     if (!newQty || isNaN(newQty)) return;
     try {
