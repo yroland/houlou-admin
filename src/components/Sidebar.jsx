@@ -3,7 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
 const MENU_ITEMS = [
-  { section: 'stats', path: '/dashboard', icon: '📊', label: 'Tableau de bord' },
+  { section: 'stats', path: '/dashboard', icon: '📊', label: 'Tableau de bord test' },
   { section: 'produits', path: '/categories', icon: '📁', label: 'Catégories' },
   { section: 'produits', path: '/produits', icon: '📦', label: 'Produits' },
   // ✅ CHANGE LA SECTION EN 'stats' OU 'commandes'
