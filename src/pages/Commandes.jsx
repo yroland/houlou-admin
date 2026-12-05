@@ -31,8 +31,8 @@ export default function Commandes() {
 
   useEffect(() => { loadCommandes(); }, []);
 
-  // ✅ NOUVELLE FONCTION : Marquer le colis comme prêt
-    const handleMarquerPret = async (commandeId, reference) => {
+  // ✅ FONCTION CORRIGÉE : Marquer le colis comme prêt et décrémenter le stock
+  const handleMarquerPret = async (commandeId, reference) => {
     if (!window.confirm(`Confirmez-vous que le colis ${reference} est prêt dans l'entrepôt ?`)) return;
     
     try {
@@ -71,7 +71,7 @@ export default function Commandes() {
       alert(`❌ Erreur : ${err.message}`);
     }
   };
-  
+
   // Ouvrir le modal
   const handleViewDetails = async (commande) => {
     setSelectedCommande(commande);
