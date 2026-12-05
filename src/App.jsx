@@ -12,6 +12,7 @@ import Livreurs from './pages/Livreurs';
 import Promotions from './pages/Promotions';
 import Partenaires from './pages/Partenaires';
 import Admins from './pages/Admins';
+import Stocks from './pages/Stocks';
 
 export default function App() {
   return (
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="admins" element={<Admins />} />
             <Route path="promotions" element={<Promotions />} />
             <Route path="partenaires" element={<Partenaires />} />
+            <Route path="stocks" element={<Stocks />} />
           </Route>
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
