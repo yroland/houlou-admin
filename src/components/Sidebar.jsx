@@ -6,6 +6,8 @@ const MENU_ITEMS = [
   { section: 'stats', path: '/dashboard', icon: '📊', label: 'Tableau de bord' },
   { section: 'produits', path: '/categories', icon: '📁', label: 'Catégories' },
   { section: 'produits', path: '/produits', icon: '📦', label: 'Produits' },
+  // ✅ AJOUTE CETTE LIGNE ICI :
+  { section: 'produits', path: '/stocks', icon: '📦', label: 'Stocks' }, 
   { section: 'commandes', path: '/commandes', icon: '📋', label: 'Commandes' },
   { section: 'coursiers', path: '/coursiers', icon: '🏃', label: 'Coursiers' },
   { section: 'livreurs', path: '/livreurs', icon: '🛵', label: 'Livreurs' },
@@ -14,7 +16,6 @@ const MENU_ITEMS = [
   { section: 'parametres', path: '/parametres', icon: '⚙️', label: 'Paramètres' },
   { section: 'stats', path: '/admins', icon: '👥', label: 'Administrateurs' },
 ];
-
 export default function Sidebar({ onClose }) {
   const { canAccess, admin } = useAdminAuth();
 
