@@ -24,7 +24,7 @@ function ModeSwitcher({ admin }) {
     fetchMode();
   }, []);
 
-   const handleSwitch = async (newMode) => {
+  const handleSwitch = async (newMode) => {
     if (!isSuperAdmin) {
       alert("⛔ Seul le Super-Admin peut modifier ce paramètre.");
       return;
@@ -35,18 +35,14 @@ function ModeSwitcher({ admin }) {
 
     setUpdating(true);
     try {
-      const response = await supabaseFetch(`parametres?cle=eq.mode_approvisionnement`, {
+      await supabaseFetch(`parametres?cle=eq.mode_approvisionnement`, {
         method: 'PATCH',
         headers: { 'Prefer': 'return=minimal' },
         body: JSON.stringify({ valeur: newMode, updated_at: new Date().toISOString() })
       });
-      
-      // Si on arrive ici, c'est que ça a marché
       setCurrentMode(newMode);
       alert(`✅ Mode changé : ${newMode}`);
-      
     } catch (err) {
-      // ✅ ON AFFICHE L'ERREUR EXACTE
       console.error("Erreur Supabase:", err);
       alert(`❌ Erreur : ${err.message}`);
     } finally {
@@ -104,43 +100,62 @@ export default function Dashboard() {
   const [recentCommandes, setRecentCommandes] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const loadStats = async () => {
+  // ============ CHARGEMENT DES STATS (ROBUSTE) ============
+  const loadStats = async () => {
+    try {
+      setLoading(true);
+
+      // 1. Commandes (pour CA, total, en cours)
+      const commandes = await supabaseFetch('commandes?select=total,status&order=created_at.desc');
+      console.log('📦 commandes reçues:', commandes?.length);
+      const totalCommandes = commandes?.length || 0;
+      const chiffreAffaires = commandes
+        ?.filter(c => c.status === 'livré')
+        .reduce((sum, c) => sum + (Number(c.total) || 0), 0) || 0;
+      const commandesEnCours = commandes
+        ?.filter(c => ['en_attente', 'confirmee', 'en_cours', 'en_livraison'].includes(c.status))
+        .length || 0;
+
+      // 2. Dernières commandes
+      const recent = await supabaseFetch('commandes?select=id,reference,adresse,total,status,created_at&order=created_at.desc&limit=5');
+      setRecentCommandes(recent || []);
+
+      // 3. Coursiers / Livreurs / Produits (avec fallback si erreur)
+      let coursiers = [], livreurs = [], produits = [];
       try {
-        setLoading(true);
-        const commandes = await supabaseFetch('commandes?select=total,status&order=created_at.desc');
-        const totalCommandes = commandes?.length || 0;
-        const chiffreAffaires = commandes
-          ?.filter(c => c.status === 'livré')
-          .reduce((sum, c) => sum + (Number(c.total) || 0), 0) || 0;
-        const commandesEnCours = commandes
-          ?.filter(c => ['en_attente', 'confirmee', 'en_cours', 'en_livraison'].includes(c.status))
-          .length || 0;
+        coursiers = await supabaseFetch('coursiers?select=id&status=eq.actif') || [];
+      } catch (e) { console.warn('coursiers err:', e); }
+      try {
+        livreurs = await supabaseFetch('livreurs?select=id&status=eq.actif') || [];
+      } catch (e) { console.warn('livreurs err:', e); }
+      try {
+        produits = await supabaseFetch('produits?select=id') || [];
+      } catch (e) { console.warn('produits err:', e); }
 
-        const recent = await supabaseFetch('commandes?select=id,reference,adresse,total,status,created_at&order=created_at.desc&limit=5');
-        setRecentCommandes(recent || []);
+      // 4. Clients : on n'utilise PAS auth/users (API Admin, pas REST)
+      const clients = [];
 
-        const clients = await supabaseFetch('auth/users?select=id');
-        const coursiers = await supabaseFetch('coursiers?select=id&status=eq.actif');
-        const livreurs = await supabaseFetch('livreurs?select=id&status=eq.actif');
-        const produits = await supabaseFetch('produits?select=id');
+      setStats({
+        chiffreAffaires,
+        totalCommandes,
+        commandesEnCours,
+        totalClients: clients.length,
+        totalCoursiers: coursiers.length,
+        totalLivreurs: livreurs.length,
+        totalProduits: produits.length,
+      });
+    } catch (err) {
+      console.error('Erreur stats:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-        setStats({
-          chiffreAffaires,
-          totalCommandes,
-          commandesEnCours,
-          totalClients: clients?.length || 0,
-          totalCoursiers: coursiers?.length || 0,
-          totalLivreurs: livreurs?.length || 0,
-          totalProduits: produits?.length || 0,
-        });
-      } catch (err) {
-        console.error('Erreur stats:', err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  // ============ CHARGEMENT INITIAL + AUTO-REFRESH 30s ============
+  useEffect(() => {
     loadStats();
+    const interval = setInterval(loadStats, 30000);
+    return () => clearInterval(interval);
   }, []);
 
   const getStatusBadge = (status) => {
@@ -168,7 +183,6 @@ export default function Dashboard() {
         <p className="text-gray-600 mt-1">Voici l'état de HOULOU aujourd'hui.</p>
       </div>
 
-      {/* ✅ LE BOUTON EST MAINTENANT ICI */}
       <ModeSwitcher admin={admin} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
